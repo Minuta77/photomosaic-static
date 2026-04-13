@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animation · Haski &amp; Kotik</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #0a0a14; color: #eee; font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
+    #canvas-wrap { position: relative; display: inline-block; box-shadow: 0 0 60px rgba(160,100,255,0.3); }
+    canvas { display: block; max-width: 95vw; max-height: 88vh; }
+    .bar { width: 100%; max-width: 900px; display: flex; align-items: center; gap: 12px; padding: 10px 4px; flex-wrap: wrap; }
+    .bar button { background: #2d1b4e; color: #e0aaff; border: 1px solid #5b3fa0; border-radius: 8px; padding: 7px 18px; cursor: pointer; font-size: 0.9rem; }
+    .bar button:hover { background: #3d2b6e; }
+    .bar button:disabled { opacity: 0.4; cursor: default; }
+    .bar label { color: #aaa; font-size: 0.85rem; white-space: nowrap; }
+    .bar input[type=range] { flex: 1; min-width: 80px; accent-color: #a78bfa; }
+    .bar span#speed-val { color: #c8b6ff; min-width: 40px; font-size: 0.85rem; }
+    .prog-wrap { width: 100%; max-width: 900px; height: 4px; background: #1a1a2e; border-radius: 2px; margin-bottom: 2px; }
+    #prog { height: 100%; width: 0%; background: linear-gradient(90deg,#7b2fbe,#e0aaff); border-radius: 2px; transition: width .1s linear; }
+    .counter { font-size: 0.78rem; color: #666; align-self: flex-end; margin-bottom: 4px; }
+    a.back { position: fixed; left: 14px; top: 14px; background: rgba(0,0,0,0.55); padding: 7px 14px; border-radius: 8px; backdrop-filter: blur(6px); color: #aaa; text-decoration: none; font-size: 0.9rem; }
+    a.back:hover { color: #fff; }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html">← Zurück</a>
+  <div class="bar">
+    <button id="btnPlay">▶ Play</button>
+    <button id="btnPause" disabled>⏸ Pause</button>
+    <button id="btnRestart">↺ Neu</button>
+    <label>Geschwindigkeit:</label>
+    <input type="range" id="speedSlider" min="1" max="2000" value="20">
+    <span id="speed-val">20 / s</span>
+    <button id="btnShuffle">🔀 Shuffle: AUS</button>
+  </div>
+  <div class="prog-wrap"><div id="prog"></div></div>
+  <div id="canvas-wrap"><canvas id="c"></canvas></div>
+  <div class="counter" id="counter">0 / 0</div>
+  <script>
+    const TILE_SIZE = 30;
+    const TILES_X   = 150;
+    const SRC       = 'images/mosaic_haski-kotik.jpg';
+    // --- shared animation engine (inline) ---
+    const canvas = document.getElementById('c');
+    const ctx    = canvas.getContext('2d');
+    const prog   = document.getElementById('prog');
+    const counter = document.getElementById('counter');
+    let img = null, tilesY = 0, totalTiles = 0, order = [], revealed = 0;
+    let running = false, raf = null, lastTime = 0, accumMs = 0, shuffle = false;
+    function buildOrder() {
+      order = Array.from({length: totalTiles}, (_, i) => i);
+      if (shuffle) for (let i = order.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+    }
+    function drawBlank() { ctx.fillStyle = '#0a0a14'; ctx.fillRect(0,0,canvas.width,canvas.height); }
+    function revealTile(n) { const t=order[n],tx=(t%TILES_X)*TILE_SIZE,ty=Math.floor(t/TILES_X)*TILE_SIZE; ctx.drawImage(img,tx,ty,TILE_SIZE,TILE_SIZE,tx,ty,TILE_SIZE,TILE_SIZE); }
+    function updateUI() { const p=totalTiles>0?revealed/totalTiles*100:0; prog.style.width=p+'%'; counter.textContent=revealed+' / '+totalTiles; }
+    function tps() { return parseInt(document.getElementById('speedSlider').value,10); }
+    function loop(ts) {
+      if (!running) return;
+      const dt=ts-lastTime; lastTime=ts; accumMs+=dt;
+      const mpt=1000/tps();
+      while (accumMs>=mpt && revealed<totalTiles) { revealTile(revealed++); accumMs-=mpt; }
+      updateUI();
+      if (revealed>=totalTiles) { ctx.drawImage(img,0,0); running=false; document.getElementById('btnPlay').disabled=false; document.getElementById('btnPause').disabled=true; updateUI(); return; }
+      raf=requestAnimationFrame(loop);
+    }
+    function startLoop() { running=true; lastTime=performance.now(); accumMs=0; document.getElementById('btnPlay').disabled=true; document.getElementById('btnPause').disabled=false; raf=requestAnimationFrame(loop); }
+    function pause() { running=false; if(raf) cancelAnimationFrame(raf); document.getElementById('btnPlay').disabled=false; document.getElementById('btnPause').disabled=true; }
+    function restart() { pause(); revealed=0; buildOrder(); drawBlank(); updateUI(); }
+    img = new Image();
+    img.onload = () => { tilesY=Math.round(TILES_X*(img.naturalHeight/img.naturalWidth)); totalTiles=TILES_X*tilesY; canvas.width=img.naturalWidth; canvas.height=img.naturalHeight; buildOrder(); drawBlank(); counter.textContent='0 / '+totalTiles; };
+    img.src = SRC;
+    document.getElementById('btnPlay').addEventListener('click', () => { if(revealed>=totalTiles) restart(); startLoop(); });
+    document.getElementById('btnPause').addEventListener('click', pause);
+    document.getElementById('btnRestart').addEventListener('click', restart);
+    document.getElementById('btnShuffle').addEventListener('click', () => { shuffle=!shuffle; const b=document.getElementById('btnShuffle'); b.textContent='🔀 Shuffle: '+(shuffle?'AN':'AUS'); b.style.background=shuffle?'#3d2b6e':''; b.style.borderColor=shuffle?'#e0aaff':''; b.style.color=shuffle?'#fff':''; restart(); });
+    document.getElementById('speedSlider').addEventListener('input', function() { document.getElementById('speed-val').textContent=this.value+' / s'; });
+  </script>
+</body>
+</html>
