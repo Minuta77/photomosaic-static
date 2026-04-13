@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✦ Photomosaic</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0d0b1a;
+      color: #e0d7ff;
+      min-height: 100vh;
+      padding: 0 0 3rem;
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      padding: 2.5rem 1rem 1.5rem;
+    }
+    header h1 {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      background: linear-gradient(135deg, #c084fc, #f472b6, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: .04em;
+      margin-bottom: .4rem;
+    }
+    header p {
+      color: #6b5a8a;
+      font-size: .9rem;
+    }
+
+    /* ── GRID ── */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: #16213e;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 28px rgba(0,0,0,.55), 0 0 0 1px rgba(192,132,252,.1);
+      transition: transform .22s, box-shadow .22s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 40px rgba(0,0,0,.65), 0 0 0 1px rgba(192,132,252,.25);
+    }
+
+    /* mosaic + comparison stacked */
+    .img-compare {
+      position: relative;
+      cursor: pointer;
+      background: #0a0a1a;
+      overflow: hidden;
+    }
+    .img-compare img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: opacity .35s;
+    }
+    .img-compare .target-img {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+    .img-compare:hover .target-img,
+    .img-compare.show-target .target-img { opacity: 1; }
+    .img-compare:hover .mosaic-img,
+    .img-compare.show-target .mosaic-img { opacity: 0; }
+
+    /* hover hint */
+    .hover-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      background: rgba(0,0,0,.6);
+      color: #c9b8ff;
+      font-size: .7rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .img-compare:hover .hover-hint { opacity: 1; }
+
+    /* caption */
+    .caption {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .caption .name {
+      font-weight: 600;
+      font-size: .95rem;
+      color: #c8b6ff;
+      text-transform: capitalize;
+    }
+    .caption .tag {
+      font-size: .75rem;
+      color: #9985cc;
+      background: rgba(255,255,255,.05);
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    /* open full button */
+    .open-btn {
+      display: block;
+      margin: 0 16px 14px;
+      padding: 9px;
+      text-align: center;
+      background: rgba(192,132,252,.1);
+      border: 1px solid rgba(192,132,252,.25);
+      border-radius: 10px;
+      color: #c084fc;
+      text-decoration: none;
+      font-size: .85rem;
+      transition: background .2s, color .2s;
+    }
+    .open-btn:hover {
+      background: rgba(192,132,252,.22);
+      color: #e0c4ff;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2.5rem 1rem 1rem;
+      font-size: .8rem;
+      color: #3d3060;
+    }
+    footer span { color: #f472b6; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>✦ Photomosaic</h1>
+    <p>Hover → Originalbild · Klick → Vollbild</p>
+  </header>
+
+  <div class="gallery">
+
+    <!-- ── haski-kotik ── -->
+    <div class="card">
+      <div class="img-compare" id="c1">
+        <img class="mosaic-img" src="images/mosaic_haski-kotik.jpg" alt="Mosaik haski-kotik" loading="lazy">
+        <img class="target-img" src="images/target_haski-kotik.jpg" alt="Original haski-kotik" loading="lazy">
+        <span class="hover-hint">Originalbild</span>
+      </div>
+      <div class="caption">
+        <span class="name">Haski &amp; Kotik</span>
+        <span class="tag">🖼 Mosaik</span>
+      </div>
+      <a class="open-btn" href="images/mosaic_haski-kotik.jpg" target="_blank">⛶ Vollbild öffnen</a>
+    </div>
+
+    <!-- ── kipr ── -->
+    <div class="card">
+      <div class="img-compare" id="c2">
+        <img class="mosaic-img" src="images/mosaic_kipr.jpg" alt="Mosaik kipr" loading="lazy">
+        <img class="target-img" src="images/target_kipr.jpg" alt="Original kipr" loading="lazy">
+        <span class="hover-hint">Originalbild</span>
+      </div>
+      <div class="caption">
+        <span class="name">Kipr</span>
+        <span class="tag">🖼 Mosaik</span>
+      </div>
+      <a class="open-btn" href="images/mosaic_kipr.jpg" target="_blank">⛶ Vollbild öffnen</a>
+    </div>
+
+    <!-- ── krasota ── -->
+    <div class="card">
+      <div class="img-compare" id="c3">
+        <img class="mosaic-img" src="images/mosaic_krasota.jpg" alt="Mosaik krasota" loading="lazy">
+        <img class="target-img" src="images/target_krasota.jpg" alt="Original krasota" loading="lazy">
+        <span class="hover-hint">Originalbild</span>
+      </div>
+      <div class="caption">
+        <span class="name">Krasota</span>
+        <span class="tag">🖼 Mosaik</span>
+      </div>
+      <a class="open-btn" href="images/mosaic_krasota.jpg" target="_blank">⛶ Vollbild öffnen</a>
+    </div>
+
+    <!-- ── krik ── -->
+    <div class="card">
+      <div class="img-compare" id="c4">
+        <img class="mosaic-img" src="images/mosaic_krik.jpg" alt="Mosaik krik" loading="lazy">
+        <img class="target-img" src="images/target_krik.jpg" alt="Original krik" loading="lazy">
+        <span class="hover-hint">Originalbild</span>
+      </div>
+      <div class="caption">
+        <span class="name">Krik</span>
+        <span class="tag">🖼 Mosaik</span>
+      </div>
+      <a class="open-btn" href="images/mosaic_krik.jpg" target="_blank">⛶ Vollbild öffnen</a>
+    </div>
+
+    <!-- ── mame ── -->
+    <div class="card">
+      <div class="img-compare" id="c5">
+        <img class="mosaic-img" src="images/mosaic_mame.jpg" alt="Mosaik mame" loading="lazy">
+        <img class="target-img" src="images/target_mame.jpg" alt="Original mame" loading="lazy">
+        <span class="hover-hint">Originalbild</span>
+      </div>
+      <div class="caption">
+        <span class="name">Mame</span>
+        <span class="tag">🖼 Mosaik</span>
+      </div>
+      <a class="open-btn" href="images/mosaic_mame.jpg" target="_blank">⛶ Vollbild öffnen</a>
+    </div>
+
+  </div>
+
+  <footer>
+    Mit ♥ gemacht &nbsp;·&nbsp; <span>Photomosaic</span> &nbsp;·&nbsp; 2026
+  </footer>
+
+  <script>
+    // Touch support: tap to toggle
+    document.querySelectorAll('.img-compare').forEach(el => {
+      el.addEventListener('click', () => {
+        el.classList.toggle('show-target');
+      });
+    });
+  </script>
+
+</body>
+</html>
